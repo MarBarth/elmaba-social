@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ELMABA Games: cozy puzzle games</title>
-<meta name="description" content="Cozy puzzle games for quiet moments. Play free on iPhone and Android.">
+<meta name="description" content="Cozy puzzle games for quiet moments. Free to play.">
 <meta name="theme-color" content="#2b1d14">
 <link rel="icon" href="icons/booksort.png">
 <style>
@@ -41,7 +41,6 @@
     background: var(--accent); color: var(--on-accent); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18);
   }
   .buttons a:active { transform: translateY(1px); box-shadow: none; }
-  .buttons .soon { background: #e9dcc6; color: var(--muted); box-shadow: none; font-weight: 600; }
   .buttons svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
   .buttons .secondary { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px #e0cfb4; }
   footer { text-align: center; color: #cdb89c; opacity: .7; font-size: 13px; margin-top: 22px; }
@@ -51,7 +50,7 @@
 <main>
   <header>
     <h1>ELMABA Games</h1>
-    <p>Cozy puzzle games for quiet moments.<br>Free on iPhone &amp; Android.</p>
+    <p>Cozy puzzle games for quiet moments.<br>Free to play.</p>
   </header>
   <div id="games"></div>
   <footer>Thanks for playing ♥</footer>
@@ -93,13 +92,14 @@ const onApple = /iPhone|iPad|iPod|Macintosh/i.test(ua) && !onAndroid;
 
 const games = document.getElementById("games");
 for (const g of GAMES) {
-  const iosBtn = g.ios.live
-    ? `<a href="${appStore(g.ios.id)}">${APPLE}App Store</a>`
-    : `<span class="soon">${APPLE}iPhone soon</span>`;
   const playBtn = `<a href="${play(g.android)}">${ANDROID}Google Play</a>`;
-  // Put the visitor's own store first; make the other one quieter.
-  const first = onAndroid ? [playBtn, iosBtn] : [iosBtn, playBtn];
-  const secondary = (onAndroid || onApple) && first[0].startsWith("<a") ?first[1].replace("<a ", '<a class="secondary" ') : first[1];
+  // Only stores the game is really on. Put the visitor's own store first; make the other one quieter.
+  let buttons = playBtn;
+  if (g.ios.live) {
+    const iosBtn = `<a href="${appStore(g.ios.id)}">${APPLE}App Store</a>`;
+    const [a, b] = onAndroid ? [playBtn, iosBtn] : [iosBtn, playBtn];
+    buttons = a + ((onAndroid || onApple) ? b.replace("<a ", '<a class="secondary" ') : b);
+  }
   const el = document.createElement("section");
   el.className = "game";
   el.style.setProperty("--accent", g.accent);
@@ -109,7 +109,7 @@ for (const g of GAMES) {
       <img src="icons/${g.icon}.png" alt="" width="76" height="76">
       <div><h2>${g.name}</h2><p class="sub">${g.sub}</p></div>
     </div>
-    <div class="buttons">${first[0]}${secondary}</div>`;
+    <div class="buttons">${buttons}</div>`;
   games.appendChild(el);
 }
 </script>
